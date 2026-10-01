@@ -1,0 +1,50 @@
+# ==========================================
+# STM32CubeIDE Build Artifacts (File sinh tự động)
+# ==========================================
+Debug/
+Release/
+*.o
+*.d
+*.su
+*.map
+*.list
+*.hex
+*.bin
+*.elf
+*.srec
+
+# ==========================================
+# Eclipse & STM32CubeIDE User Configurations
+# ==========================================
+.metadata/
+.settings/
+.loadpath
+*.launch
+*.history/
+
+# Lưu ý: GIỮ LẠI .project và .cproject để người khác mở được project
+# (Không thêm .project và .cproject vào danh sách ignore)
+
+# ==========================================
+# Proteus Temporary & Backup Files (Tránh xung đột Git)
+# ==========================================
+*.pdsbak
+*.pdsbak.*
+*.workspace
+*.cache
+*.sdf
+*.tmp
+*.bak
+Last\ Loaded\ *.pdsprj
+
+# ==========================================
+# Hệ điều hành & Editor rác
+# ==========================================
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# VS Code / Cursor (nếu có mở phụ)
+.vscode/
+.cursor/
