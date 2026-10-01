@@ -51,6 +51,7 @@ void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_TIM2_Init(void);
 /* USER CODE BEGIN PFP */
+void display7seg(int num)
 
 /* USER CODE END PFP */
 
@@ -230,6 +231,15 @@ void HAL_TIM_PeriodElaspedCallback(TIM_HandleTyppeDef *htim)
 	if(counter<=0) {
 		counter =100;
 		HAL_GPIO_TogglePin(GPIOA, GPIO_Port_5)
+	}
+}
+const uint8_t seg_code[10] = { 0x40, 0x79,0x24,0x30,0x19,0x12,0x02,0x78,0x00,0x10};
+void display7seg(int num){
+	if (num<0 || num>9) return;
+
+	uint8_t = seg_code[num];
+	for (int i=0, i<7, i++){
+		HAL_GPIO_WritePin(GPIOB, (uint16_t)(1<<i) , (code >>i) & 0x01);
 	}
 }
 /* USER CODE END 4 */
