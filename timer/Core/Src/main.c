@@ -198,14 +198,17 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5|GPIO_PIN_6|GPIO_PIN_7, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4|GPIO_PIN_5|GPIO_PIN_6|GPIO_PIN_7
+                          |GPIO_PIN_8|GPIO_PIN_9, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0|GPIO_PIN_1|GPIO_PIN_2|GPIO_PIN_3
                           |GPIO_PIN_4|GPIO_PIN_5|GPIO_PIN_6, GPIO_PIN_RESET);
 
-  /*Configure GPIO pins : PA5 PA6 PA7 */
-  GPIO_InitStruct.Pin = GPIO_PIN_5|GPIO_PIN_6|GPIO_PIN_7;
+  /*Configure GPIO pins : PA4 PA5 PA6 PA7
+                           PA8 PA9 */
+  GPIO_InitStruct.Pin = GPIO_PIN_4|GPIO_PIN_5|GPIO_PIN_6|GPIO_PIN_7
+                          |GPIO_PIN_8|GPIO_PIN_9;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
@@ -226,39 +229,58 @@ static void MX_GPIO_Init(void)
 int led_index = 0;
 int timer_counter = 50;
 
-// Sửa đúng chính tả tên hàm và tham số
+int counter =100;
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
-  if (htim->Instance == TIM2)
-  {
+	counter--;
+	if(counter <=0)
+	{
+		counter=100;
+		HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5 |  GPIO_PIN_4);
+
+	}
     timer_counter--;
     if (timer_counter <= 0)
     {
-      timer_counter = 50; // Nạp lại chu kỳ 500ms
+      timer_counter = 50;
+      switch (led_index)
+          {
+            case 0:
+              HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, GPIO_PIN_RESET);
+              HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7 | GPIO_PIN_8 | GPIO_PIN_9, GPIO_PIN_SET);
+              display7SEG(1);
+              break;
 
-      if (led_index == 0)
-      {
-        // Bật LED 1 (kéo PA6 xuống 0), tắt LED 2 (kéo PA7 lên 1)
-        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, GPIO_PIN_RESET);
-        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7, GPIO_PIN_SET);
-        display7SEG(1); // Hiển thị số 1 trên LED 1
-        led_index = 1;
-      }
-      else
-      {
-        // Tắt LED 1 (kéo PA6 lên 1), bật LED 2 (kéo PA7 xuống 0)
-        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, GPIO_PIN_SET);
-        HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7, GPIO_PIN_RESET);
-        display7SEG(2); // Hiển thị số 2 trên LED 2
-        led_index = 0;
-      }
-    }
+            case 1:
+              HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7, GPIO_PIN_RESET);
+              HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6 | GPIO_PIN_8 | GPIO_PIN_9, GPIO_PIN_SET);
+              display7SEG(2);
+              break;
+
+            case 2:
+              HAL_GPIO_WritePin(GPIOA, GPIO_PIN_8, GPIO_PIN_RESET);
+              HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6 | GPIO_PIN_7 | GPIO_PIN_9, GPIO_PIN_SET);
+              display7SEG(3);
+              break;
+
+            case 3:
+              HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, GPIO_PIN_RESET);
+              HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6 | GPIO_PIN_7 | GPIO_PIN_8, GPIO_PIN_SET);
+              display7SEG(0);
+              break;
+
+            default:
+              break;
+          }
+
+          led_index = (led_index + 1) % 4;
+        }
   }
-}
+
 
 const uint8_t seg_code[10] = { 0x40, 0x79, 0x24, 0x30, 0x19, 0x12, 0x02, 0x78, 0x00, 0x10 };
 
-// Sửa tên hàm khớp với hàm gọi bên trên, sửa tên biến và vòng for
+
 void display7SEG(int num)
 {
   if (num < 0 || num > 9) return;
