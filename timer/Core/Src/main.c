@@ -288,7 +288,6 @@ void update7SEG(int index){
 		break;
 	default:
 		HAL_GPIO_WritePin(GPIOA, GPIO_PIN_7 | GPIO_PIN_8 | GPIO_PIN_9 | GPIO_PIN_6, 1);
-		display7SEG(led_buffer[index]);
 		break;
 	}
 }
