@@ -227,7 +227,7 @@ static void MX_GPIO_Init(void)
 
 /* USER CODE BEGIN 4 */
 
-int timer_counter = 50;
+int timer_counter = 25;
 const int MAX_LED = 4;
 int index_led = 0;
 int led_buffer [4] = {1 , 2 , 3 , 4};
@@ -244,7 +244,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     timer_counter--;
     if (timer_counter <= 0)
     {
-      timer_counter = 50;
+      timer_counter = 25;
       update7SEG(index_led);
       index_led=(index_led+1)%4;
         }
