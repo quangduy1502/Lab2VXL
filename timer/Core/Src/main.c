@@ -115,23 +115,22 @@ int main(void)
   while (1)
   {
     if (timer0_flag == 1) {
-      HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
-      setTimer0(2000);
+      setTimer0(1000);
+      second++;
+      if (second >= 60) {
+        second = 0;
+        minute++;
+      }
+      if (minute >= 60) {
+        minute = 0;
+        hour++;
+      }
+      if (hour >= 24) {
+        hour = 0;
+      }
+      updateClockBuffer();
+      HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5 | GPIO_PIN_4);
     }
-    second++;
-    if (second >= 60) {
-      second = 0;
-      minute++;
-    }
-    if (minute >= 60) {
-      minute = 0;
-      hour++;
-    }
-    if (hour >= 24) {
-      hour = 0;
-    }
-    updateClockBuffer();
-    HAL_Delay(1000);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -266,25 +265,17 @@ int timer_counter = 25;
 const int MAX_LED = 4;
 int index_led = 0;
 int led_buffer [4] = {1 , 2 , 3 , 4};
-int counter =100;
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
 	timer_run();
-	counter--;
-	if(counter <=0)
-	{
-		counter=100;
-		HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_4);
-
-	}
     timer_counter--;
     if (timer_counter <= 0)
     {
       timer_counter = 25;
       update7SEG(index_led);
       index_led=(index_led+1)%4;
-        }
-  }
+    }
+}
 
 
 const uint8_t seg_code[10] = { 0x40, 0x79, 0x24, 0x30, 0x19, 0x12, 0x02, 0x78, 0x00, 0x10 };
