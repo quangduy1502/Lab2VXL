@@ -43,6 +43,9 @@
 TIM_HandleTypeDef htim2;
 
 /* USER CODE BEGIN PV */
+const int MAX_LED = 4;
+int index_led = 0;
+int led_buffer[4] = {1, 2, 3, 4};
 int hour = 15, minute = 8, second = 50;
 /* USER CODE END PV */
 
@@ -60,6 +63,8 @@ void updateClockBuffer(void);
 /* USER CODE BEGIN 0 */
 int timer0_counter = 0;
 int timer0_flag = 0;
+int timer1_counter = 0;
+int timer1_flag = 0;
 int TIMER_CYCLE = 10;
 
 void setTimer0(int duration) {
@@ -67,10 +72,19 @@ void setTimer0(int duration) {
 	timer0_flag = 0;
 }
 
+void setTimer1(int duration) {
+	timer1_counter = duration / TIMER_CYCLE;
+	timer1_flag = 0;
+}
+
 void timer_run(void) {
 	if (timer0_counter > 0) {
 		timer0_counter--;
 		if (timer0_counter == 0) timer0_flag = 1;
+	}
+	if (timer1_counter > 0) {
+		timer1_counter--;
+		if (timer1_counter == 0) timer1_flag = 1;
 	}
 }
 /* USER CODE END 0 */
@@ -110,12 +124,18 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  setTimer0(1000);
+  setTimer0(250);
+  setTimer1(1000);
   updateClockBuffer();
   while (1)
   {
     if (timer0_flag == 1) {
-      setTimer0(1000);
+      setTimer0(250);
+      update7SEG(index_led);
+      index_led = (index_led + 1) % MAX_LED;
+    }
+    if (timer1_flag == 1) {
+      setTimer1(1000);
       second++;
       if (second >= 60) {
         second = 0;
@@ -261,20 +281,9 @@ static void MX_GPIO_Init(void)
 
 /* USER CODE BEGIN 4 */
 
-int timer_counter = 25;
-const int MAX_LED = 4;
-int index_led = 0;
-int led_buffer [4] = {1 , 2 , 3 , 4};
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 {
 	timer_run();
-    timer_counter--;
-    if (timer_counter <= 0)
-    {
-      timer_counter = 25;
-      update7SEG(index_led);
-      index_led=(index_led+1)%4;
-    }
 }
 
 
